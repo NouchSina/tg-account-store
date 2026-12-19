@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KH Digital Store — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="avatar-ring" id="userAvatar">K</div>
+        <div class="brand-meta">
+          <div class="brand-name" id="storeName">KH Digital Store</div>
+          <div class="user-greeting" id="userGreeting">Loading...</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-pill lang-btn" id="langToggle" title="Switch Language">KH</button>
+        <button class="balance-pill" id="headerBalanceBtn">
+          <span class="bal-dot"></span>
+          <span id="headerBalance">$0.00</span>
+          <span class="bal-plus">+</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- ==================== VIEW: SHOP ==================== -->
+      <section id="view-shop" class="view active">
+        <!-- Hero Promo Banner -->
+        <div class="hero-banner">
+          <div class="hero-glow"></div>
+          <div class="hero-content">
+            <span class="hero-tag" data-i18n="hero_tag">⚡ ប្រព័ន្ធស្វ័យប្រវត្តិ 24/7</span>
+            <h1 class="hero-title" data-i18n="hero_title">ទិញគណនី Premium ភ្លាមៗ</h1>
+            <p class="hero-sub" data-i18n="hero_sub">ទូទាត់ភ្លាម ទទួលបានគណនីភ្លាម • ធានាពេញលេញ</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong id="statProducts">0</strong>
+              <span data-i18n="stat_products">ផលិតផល</span>
+            </div>
+            <div class="hero-stat">
+              <strong id="statStock">0</strong>
+              <span data-i18n="stat_stock">ក្នុងស្តុក</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" data-i18n-placeholder="search_ph" placeholder="ស្វែងរក Netflix, ChatGPT, CapCut..." />
+          <button id="clearSearchBtn" class="clear-btn hidden">✕</button>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="category-strip" id="categoryStrip"></div>
+
+        <!-- Section Header -->
+        <div class="section-row">
+          <h2 class="section-title" id="catalogTitle" data-i18n="all_accounts">គណនីទាំងអស់</h2>
+          <span class="count-badge" id="catalogCount">0</span>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <!-- ==================== VIEW: ORDERS ==================== -->
+      <section id="view-orders" class="view">
+        <div class="section-row">
+          <h2 class="section-title" data-i18n="my_orders">📦 គណនីដែលបានទិញ</h2>
+          <button class="ghost-btn" id="refreshOrdersBtn" data-i18n="refresh">↻ ផ្ទុកឡើងវិញ</button>
+        </div>
+        <div id="ordersList" class="stack-list"></div>
+      </section>
+
+      <!-- ==================== VIEW: WALLET ==================== -->
+      <section id="view-wallet" class="view">
+        <div class="wallet-card">
+          <div class="wallet-label" data-i18n="current_balance">សមតុល្យបច្ចុប្បន្ន</div>
+          <div class="wallet-amount" id="walletBalance">$0.00</div>
+          <div class="wallet-meta">
+            <span><span data-i18n="total_spent">ចំណាយសរុប</span>: <strong id="walletSpent">$0.00</strong></span>
+            <span><span data-i18n="total_orders">ការទិញ</span>: <strong id="walletOrders">0</strong></span>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3 class="panel-title" data-i18n="topup_title">💳 បញ្ចូលទឹកប្រាក់ (Top-Up)</h3>
+
+          <!-- Quick Amounts -->
+          <div class="amount-chips" id="amountChips">
+            <button class="chip-amt" data-amt="1">$1</button>
+            <button class="chip-amt" data-amt="5">$5</button>
+            <button class="chip-amt active" data-amt="10">$10</button>
+            <button class="chip-amt" data-amt="20">$20</button>
+            <button class="chip-amt" data-amt="50">$50</button>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="amount_label">ចំនួនទឹកប្រាក់ ($)</label>
+            <input type="number" id="topupAmount" class="input-field" value="10" min="0.5" step="0.5" />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="method_label">ជ្រើសរើសវិធីទូទាត់</label>
+            <div class="method-list" id="paymentMethodList"></div>
+          </div>
+
+          <!-- Selected Payment Account Box -->
+          <div class="pay-info-box" id="selectedPayInfo"></div>
+
+          <div class="form-group">
+            <label data-i18n="ref_label">លេខយោងប្រតិបត្តិការ (Transaction Ref / ID)</label>
+            <input type="text" id="topupRef" class="input-field" placeholder="ឧ. FT2612345678" />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="receipt_label">រូបវិក្កយបត្រ (ស្រេចចិត្ត)</label>
+            <label class="file-upload-box" for="receiptFile">
+              <input type="file" id="receiptFile" accept="image/*" hidden />
+              <span id="receiptLabel">📷 ចុចដើម្បីជ្រើសរើសរូបភាពវិក្កយបត្រ</span>
+            </label>
+          </div>
+
+          <button class="btn-primary full-width" id="submitTopupBtn" data-i18n="submit_topup">ផ្ញើសំណើបញ្ចូលទឹកប្រាក់</button>
+        </div>
+
+        <div class="section-row" style="margin-top: 18px;">
+          <h3 class="section-title" data-i18n="topup_history">ប្រវត្តិបញ្ចូលទឹកប្រាក់</h3>
+        </div>
+        <div id="topupHistoryList" class="stack-list"></div>
+      </section>
+
+      <!-- ==================== VIEW: ADMIN ==================== -->
+      <section id="view-admin" class="view">
+        <div class="section-row">
+          <h2 class="section-title">🛡️ Admin Dashboard</h2>
+          <button class="ghost-btn" id="refreshAdminBtn">↻ Refresh</button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+
+        <!-- Admin Subtabs -->
+        <div class="subtab-bar">
+          <button class="subtab active" data-subtab="topups">💰 Top-Ups</button>
+          <button class="subtab" data-subtab="products">📦 Products</button>
+          <button class="subtab" data-subtab="stock">🔑 Stock</button>
+          <button class="subtab" data-subtab="users">👥 Users</button>
+        </div>
+
+        <!-- Subtab: Topups -->
+        <div id="admin-sub-topups" class="admin-sub active">
+          <div id="adminTopupsList" class="stack-list"></div>
+        </div>
+
+        <!-- Subtab: Products -->
+        <div id="admin-sub-products" class="admin-sub">
+          <button class="btn-primary full-width" id="openNewProductBtn" style="margin-bottom: 12px;">+ បន្ថែមផលិតផលថ្មី (Add Product)</button>
+          <div id="adminProductsList" class="stack-list"></div>
+        </div>
+
+        <!-- Subtab: Bulk Stock -->
+        <div id="admin-sub-stock" class="admin-sub">
+          <div class="card-panel">
+            <h3 class="panel-title">📥 បញ្ចូលស្តុកគណនី (Bulk Import)</h3>
+            <div class="form-group">
+              <label>ជ្រើសរើសផលិតផល</label>
+              <select id="stockProductSelect" class="input-field"></select>
+            </div>
+            <div class="form-group">
+              <label>បញ្ជីគណនី (១ បន្ទាត់ = ១ គណនី • អាចប្រើ || សម្រាប់កំណត់ចំណាំ)</label>
+              <textarea id="stockBulkLines" class="input-field textarea-mono" rows="5" placeholder="email1@mail.com:pass123 || Profile 1&#10;email2@mail.com:pass456 || Profile 2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>កំណត់ចំណាំទូទៅ (Default Note)</label>
+              <input type="text" id="stockDefaultNote" class="input-field" placeholder="ឧ. Do not change password" />
+            </div>
+            <button class="btn-primary full-width" id="submitBulkStockBtn">បន្ថែមចូលស្តុក</button>
+          </div>
+          <div class="section-row" style="margin-top: 14px;">
+            <h3 class="section-title">ស្តុកដែលមានស្រាប់</h3>
+            <span class="count-badge" id="currentStockCount">0</span>
+          </div>
+          <div id="adminStockItems" class="stack-list"></div>
+        </div>
+
+        <!-- Subtab: Users -->
+        <div id="admin-sub-users" class="admin-sub">
+          <div id="adminUsersList" class="stack-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="shop">
+        <span class="nav-icon">🛍️</span>
+        <span class="nav-label" data-i18n="nav_shop">ហាង</span>
+      </button>
+      <button class="nav-item" data-view="orders">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label" data-i18n="nav_orders">គណនីខ្ញុំ</span>
+      </button>
+      <button class="nav-item" data-view="wallet">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label" data-i18n="nav_wallet">កាបូប</span>
+      </button>
+      <button class="nav-item hidden" id="navAdminBtn" data-view="admin">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-label">Admin</span>
+        <span class="nav-badge hidden" id="adminPendingBadge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: PRODUCT DETAIL & BUY ==================== -->
+  <div id="productModal" class="modal-backdrop hidden">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ORDER SUCCESS / CREDENTIALS ==================== -->
+  <div id="orderSuccessModal" class="modal-backdrop hidden">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="orderSuccessBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN ADD/EDIT PRODUCT ==================== -->
+  <div id="adminProductModal" class="modal-backdrop hidden">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="adminProdModalTitle">បន្ថែមផលិតផលថ្មី</h3>
+      <form id="adminProductForm" class="stack-form">
+        <input type="hidden" id="prodEditId" value="" />
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>ឈ្មោះផលិតផល</label>
+            <input type="text" id="prodName" class="input-field" required placeholder="Netflix 4K..." />
+          </div>
+          <div class="form-group" style="width: 78px;">
+            <label>Icon</label>
+            <input type="text" id="prodIcon" class="input-field" value="🔐" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>ប្រភេទ (Category)</label>
+            <select id="prodCategory" class="input-field"></select>
+          </div>
+          <div class="form-group" style="width: 110px;">
+            <label>Badge</label>
+            <input type="text" id="prodBadge" class="input-field" placeholder="HOT / NEW" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>តម្លៃលក់ ($)</label>
+            <input type="number" id="prodPrice" class="input-field" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group flex-1">
+            <label>តម្លៃដើម ($)</label>
+            <input type="number" id="prodOldPrice" class="input-field" step="0.01" min="0" value="0" />
+          </div>
+          <div class="form-group flex-1">
+            <label>ការធានា</label>
+            <input type="text" id="prodWarranty" class="input-field" value="30 Days" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ពិពណ៌នាសង្ខេប</label>
+          <input type="text" id="prodShortDesc" class="input-field" placeholder="4K HDR • Private PIN" />
+        </div>
+        <div class="form-group">
+          <label>ពិពណ៌នាលម្អិត</label>
+          <textarea id="prodDesc" class="input-field" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeAdminProdModal">បោះបង់</button>
+          <button type="submit" class="btn-primary flex-1">រក្សាទុក (Save)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
